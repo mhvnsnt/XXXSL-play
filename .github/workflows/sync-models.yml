@@ -1,0 +1,16 @@
+name: sync-models
+on: {workflow_dispatch: {}}
+permissions: {contents: write}
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - env: {GH_TOKEN: "${{ secrets.GITHUB_TOKEN }}"}
+        run: |
+          mkdir -p models
+          gh release download web-models --repo mhvnsnt/XXXSL-models --pattern '*-web.glb' --dir models --clobber || true
+          ls -la models
+          git config user.name xxxsl-bot; git config user.email bot@users.noreply.github.com
+          git add models; git commit -m "sync web models" || echo nothing
+          git push
