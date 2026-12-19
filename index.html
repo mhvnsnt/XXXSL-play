@@ -1,0 +1,22 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>XXXSL</title><style>body{margin:0;background:#14161c;color:#fff;font-family:system-ui}header{padding:16px;font-size:28px;font-weight:800}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;padding:16px}.card{background:#232733;border-radius:16px;padding:18px;text-align:center;font-weight:700}.card.on{outline:3px solid #ff4fa3}#view{width:100%;height:70vh;display:block}#msg{padding:0 16px;color:#ffb3d1}</style>
+<header>XXXSL — Sexy Sports Simulator</header><div id=msg>Pick your girl</div><canvas id=view></canvas><div class=grid id=grid></div>
+<script type=importmap>{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script>
+<script type=module>
+import * as THREE from 'three';import{GLTFLoader}from'three/addons/loaders/GLTFLoader.js';import{MeshoptDecoder}from'three/addons/libs/meshopt_decoder.module.js';import{OrbitControls}from'three/addons/controls/OrbitControls.js';
+const girls=[['lara','Lara Croft'],['laura','Laura Matsuda'],['karlach','Karlach'],['tifa','Tifa'],['cammy','Cammy'],['bayonetta','Bayonetta'],['millie','Millie'],['dimitrescu','Dimitrescu'],['malevola','Malevola'],['thrud','Thrud'],['menat','Menat'],['zarya','Zarya'],['mercy','Mercy'],['widowmaker','Widowmaker'],['sojourn','Sojourn'],['master-raven','Master Raven'],['shadowheart','Shadowheart'],['marisa','Marisa'],['mileena','Mileena'],['selene','Selene'],['lilith','Lilith'],['hsien-ko','Hsien-Ko'],['esau','Esau']];
+const grid=document.getElementById('grid'),msg=document.getElementById('msg');
+const cv=document.getElementById('view'),r=new THREE.WebGLRenderer({canvas:cv,antialias:true});
+const s=new THREE.Scene();s.background=new THREE.Color(0x1b1f28);s.add(new THREE.HemisphereLight(0xffffff,0x445566,2.4));
+const d=new THREE.DirectionalLight(0xffffff,2);d.position.set(2,4,3);s.add(d);
+const c=new THREE.PerspectiveCamera(35,1,.1,100);const ctl=new OrbitControls(c,cv);
+function resize(){r.setSize(cv.clientWidth,cv.clientHeight,false);c.aspect=cv.clientWidth/cv.clientHeight;c.updateProjectionMatrix()}addEventListener('resize',resize);resize();
+let cur=null;
+function load(slug,name,card){document.querySelectorAll('.card').forEach(e=>e.classList.remove('on'));card.classList.add('on');msg.textContent='Loading '+name+'…';
+new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load(`https://github.com/mhvnsnt/XXXSL-models/releases/download/web-models/${slug}-web.glb`,g=>{
+if(cur)s.remove(cur);cur=g.scene;s.add(cur);const b=new THREE.Box3();cur.updateMatrixWorld(true);cur.traverse(o=>{if(o.isBone)b.expandByPoint(o.getWorldPosition(new THREE.Vector3()))});
+const ctr=b.getCenter(new THREE.Vector3()),sz=b.getSize(new THREE.Vector3());c.position.set(ctr.x,ctr.y,ctr.z+sz.y*1.9);ctl.target.copy(ctr);msg.textContent=name+' — drag to spin';},
+undefined,e=>{msg.textContent=name+' phone copy not ready yet'});}
+girls.forEach(([slug,name],i)=>{const el=document.createElement('div');el.className='card';el.textContent=name;el.onclick=()=>load(slug,name,el);grid.append(el);if(i===0)load(slug,name,el);});
+(function loop(){requestAnimationFrame(loop);ctl.update();r.render(s,c)})();
+</script>
