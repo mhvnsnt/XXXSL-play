@@ -13,7 +13,7 @@ const c=new THREE.PerspectiveCamera(35,1,.1,100);const ctl=new OrbitControls(c,c
 function resize(){r.setSize(cv.clientWidth,cv.clientHeight,false);c.aspect=cv.clientWidth/cv.clientHeight;c.updateProjectionMatrix()}addEventListener('resize',resize);resize();
 let cur=null;
 function load(slug,name,card){document.querySelectorAll('.card').forEach(e=>e.classList.remove('on'));card.classList.add('on');msg.textContent='Loading '+name+'…';
-new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load(`models/${slug}-web.glb`,g=>{
+new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load(slug==='lara'?'https://github.com/mhvnsnt/XXXSL-models/releases/download/web-models/lara-web.glb':`models/${slug}-web.glb`,g=>{
 if(cur)s.remove(cur);cur=g.scene;s.add(cur);const b=new THREE.Box3();cur.updateMatrixWorld(true);cur.traverse(o=>{if(o.isBone)b.expandByPoint(o.getWorldPosition(new THREE.Vector3()))});
 const ctr=b.getCenter(new THREE.Vector3()),sz=b.getSize(new THREE.Vector3());c.position.set(ctr.x,ctr.y,ctr.z+sz.y*1.9);ctl.target.copy(ctr);msg.textContent=name+' — drag to spin';},
 undefined,e=>{msg.textContent=name+' phone copy not ready yet'});}
